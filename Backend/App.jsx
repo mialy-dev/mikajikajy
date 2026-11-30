@@ -10,26 +10,33 @@ import pvRoutes from "./routes/pv.routes.js";
 
 const app = express();
 
-// Nécessaire derrière Vercel (cookies secure + rate limit)
 app.set("trust proxy", 1);
 
-app.use(helmet());
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 
-// Origines autorisées : FRONTEND_URL peut contenir plusieurs URL séparées par des virgules
 const allowedOrigins = [
-  ...(process.env.FRONTEND_URL || "").split(",").map((u) => u.trim()).filter(Boolean),
+  ...(process.env.FRONTEND_URL || "")
+    .split(",")
+    .map((u) => u.trim().replace(/\/$/, ""))
+    .filter(Boolean),
   "https://mikajikajy.vercel.app",
   "http://localhost:5173",
 ];
 
-app.use(cors({
+const corsOptions = {
   origin(origin, callback) {
-    // Autorise aussi les appels sans origine (navigateur direct, tests)
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error("Origine non autorisée par CORS"));
+    if (!origin) return callback(null, true);
+    const clean = origin.replace(/\/$/, "");
+    // false (et non Error) : pas de 500, le navigateur refuse proprement
+    return callback(null, allowedOrigins.includes(clean));
   },
   credentials: true,
-}));
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 
 app.use(express.json({ limit: "5mb" }));
 app.use(express.urlencoded({ extended: true }));
@@ -41,11 +48,7 @@ app.use("/api", rateLimit({
 }));
 
 app.get("/", (req, res) => {
-  res.json({
-    application: "E-KAJY",
-    message: "Bienvenue sur E-KAJY",
-    status: "Opérationnel",
-  });
+  res.json({ application: "E-KAJY", message: "Bienvenue sur E-KAJY", status: "Opérationnel" });
 });
 
 app.get("/api/health", (req, res) => {

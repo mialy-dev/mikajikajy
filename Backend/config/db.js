@@ -9,7 +9,6 @@ const isLocalUrl =
   !!databaseUrl && /@(localhost|127\.0\.0\.1)(:|\/)/.test(databaseUrl);
 const sslConfig = { rejectUnauthorized: false };
 
-// On construit la configuration idéale selon l'environnement
 const config = databaseUrl
   ? {
       connectionString: databaseUrl,
@@ -24,7 +23,17 @@ const config = databaseUrl
       ssl: isProduction ? sslConfig : false,
     };
 
-// ✅ CORRECTION ICI : On utilise l'objet 'config' qu'on vient de construire !
-export const pool = new pg.Pool(config);
+// Réglages adaptés à Vercel : peu de connexions par instance
+export const pool = new pg.Pool({
+  ...config,
+  max: 5,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 10000,
+});
+
+// Évite qu'une connexion coupée fasse planter la fonction
+pool.on("error", (err) => {
+  console.error("Erreur PostgreSQL (pool) :", err.code, err.message);
+});
 
 export default pool;

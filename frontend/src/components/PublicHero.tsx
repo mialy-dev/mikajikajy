@@ -9,7 +9,6 @@ const HERO_ROUTES = {
   start: "/login",
   discover: "/#fonctionnalites",
 };
-
 function HeroIllustration() {
   return (
     <svg
@@ -126,7 +125,7 @@ function HeroIllustration() {
   );
 }
 
-const DEFAULT_IMAGE = "/images/hero-ekajy.png";
+const DEFAULT_IMAGE = "/images/logo.png";
 
 export default function PublicHero({ imageSrc = DEFAULT_IMAGE }) {
   // Si l'image est introuvable, on affiche l'illustration SVG intégrée.

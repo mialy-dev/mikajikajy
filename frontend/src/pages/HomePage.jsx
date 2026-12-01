@@ -3,6 +3,7 @@ import {
   Archive, ArrowRight, Building2, CheckCircle2, ClipboardCheck, Droplets, FileSignature,
   FileText, KanbanSquare, SearchCheck, ShieldCheck, Users,
 } from 'lucide-react';
+import PVCreateModal from "../components/PVCreateModal";
 
 // Cette page ne contient NI en-tête NI pied de page : ils viennent de PublicLayout.
 
@@ -77,6 +78,7 @@ export default function HomePage() {
               <Link to="/activation-licence" className="inline-flex items-center rounded-xl border border-white/30 px-6 py-3 font-semibold hover:bg-white/10">
                 Activer ma licence
               </Link>
+              <PVCreateModal />
             </div>
           </div>
           <PreviewCard />

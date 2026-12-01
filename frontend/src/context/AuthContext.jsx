@@ -1,4 +1,4 @@
-import api from "../services/api";
+import { api } from "../lib/api";
 import {
   createContext,
   useContext,
@@ -7,7 +7,6 @@ import {
   useCallback,
 } from "react";
 
-import { api } from "../lib/api";
 
 const AuthContext = createContext(null);
 

@@ -4,7 +4,7 @@ import axios from 'axios';
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '').replace(/\/api$/, '');
 
 export const api = axios.create({
-  baseURL: `${API_URL}/api`,   // toutes les routes du backend commencent par /api
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
   withCredentials: true,       // cookie HttpOnly "token"
 });
 
